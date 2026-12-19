@@ -10,8 +10,8 @@
 ///|
 /// A document's Prawn transformation stack (see the module comment); one
 /// per Prawn document, kept across the SVG images drawn into it.
-pub struct TransformationStack {
-  priv levels : Array[Array[@pagelayout.Matrix]]
+struct TransformationStack {
+  levels : Array[Array[@pagelayout.Matrix]]
 }
 
 ///|
