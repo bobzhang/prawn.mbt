@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "bobzhang/prawn/svg"
 
 import {
@@ -95,9 +95,7 @@ pub(all) struct SvgFont {
   height : (Double) -> Double
 }
 
-pub struct TransformationStack {
-  // private fields
-}
+type TransformationStack
 pub fn TransformationStack::new() -> Self
 
 pub enum XmlNode {

@@ -27,11 +27,14 @@ jobs:
       - name: Fetch dependencies
         run: moon update
 
-      - name: Format and interface check
+      - name: Format check
+        run: moon fmt --check
+
+      - name: Interface check
+        if: matrix.moonbit == 'pre-release'
         run: |
-          moon fmt
           moon info
-          git diff --exit-code
+          git diff --exit-code -- '*.mbti'
 
       # type-check, unit tests, and the comparison's self-test on the goldens
       - name: Check
