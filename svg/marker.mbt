@@ -124,7 +124,7 @@ fn Node::apply_marker(
   point : (Double, Double),
   angle : Double,
 ) -> Unit {
-  let sizing = Sizing::new(
+  let sizing = Sizing(
     (0, 0),
     view_box?=self.attr("viewBox"),
     preserve_aspect_ratio?=self.attr("preserveAspectRatio"),
@@ -183,7 +183,7 @@ fn Node::apply_marker(
   // the marker's content, inside a container whose specified properties
   // are the marker's computed ones (so they are all applied again)
   let state = self.state.dup()
-  let container = Node::new(self.doc, Container, None, [], state)
+  let container = Node(self.doc, Container, None, [], state)
   for name, value in state.computed.map {
     if value != "inherit" {
       container.properties.map[name] = value

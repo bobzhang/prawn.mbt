@@ -116,7 +116,7 @@ fn oriented(size : (Double, Double), layout : String) -> (Double, Double) {
 /// `layout` ("portrait" or "landscape") with `margin` (Prawn's default 36
 /// all round). Font files are read through `assets`, given a path as it
 /// was named (none by default). Like Prawn, it starts with a page.
-pub fn Document::new(
+pub fn Document::Document(
   size~ : (Double, Double) = (612.0, 792.0),
   layout~ : String = "portrait",
   margin~ : Array[Double] = [36.0],
@@ -143,7 +143,7 @@ pub fn Document::new(
     position: 0.0,
     margins: (top, right, bottom, left),
     catalog,
-    text_context: { catalog, hooks: Hooks::new(), },
+    text_context: { catalog, hooks: Hooks(), },
     families: Map([]),
     font_files: [],
     fallbacks: [],
@@ -248,7 +248,7 @@ pub fn Document::text(
   let fragments = if inline_format {
     parse_inline_format(string)
   } else {
-    [TextFragment::new(string)]
+    [TextFragment(string)]
   }
   self.formatted_text(fragments, size?, align~, leading?, draw_text_callback?)
 }

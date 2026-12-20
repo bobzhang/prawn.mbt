@@ -67,7 +67,7 @@ fn Document::group(
       Some(state) => state.copy()
       // none to copy (a stack restored past its bottom): pdf-core pushes
       // the defaults, one state
-      None => GraphicState::new()
+      None => GraphicState()
     },
   )
   page.save(setup)

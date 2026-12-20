@@ -176,7 +176,7 @@ fn Document::page_made(
   }
   let state = match source.bind(p => p.stack.last()) {
     Some(s) => s.copy()
-    None => GraphicState::new()
+    None => GraphicState()
   }
   self.pages.insert(to, {
     items: self.model.pages[to].items,

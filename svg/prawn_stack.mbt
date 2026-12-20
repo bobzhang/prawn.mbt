@@ -15,7 +15,7 @@ struct TransformationStack {
 }
 
 ///|
-pub fn TransformationStack::new() -> TransformationStack {
+pub fn TransformationStack::TransformationStack() -> TransformationStack {
   { levels: [[]], }
 }
 

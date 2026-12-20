@@ -222,7 +222,7 @@ fn Node::parse_image(self : Node) -> Unit raise Skip {
       )
     }
   }
-  let aspect = AspectRatio::new(preserve, (width, height), dimensions)
+  let aspect = AspectRatio(preserve, (width, height), dimensions)
   let calls = []
   if aspect.slice {
     calls.push(Save)

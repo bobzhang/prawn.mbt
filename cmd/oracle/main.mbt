@@ -681,7 +681,7 @@ async fn main_async() -> Unit {
     let bytes = @fs.read_file(file).binary() catch { _ => continue }
     files[path] = bytes
   }
-  let doc = @prawn.Document::new(
+  let doc = @prawn.Document(
     size=page_size(setup.get("page_size")),
     layout=setup.get("page_layout").bind(symbol).unwrap_or("portrait"),
     margin=margin(setup.get("margin")),
@@ -967,7 +967,7 @@ fn Run::text_fragment(
     None => (None, None)
   }
   Some({
-    ..@prawn.TextFragment::new(string(map.get("text").unwrap_or(Json("")))),
+    ..@prawn.TextFragment(string(map.get("text").unwrap_or(Json("")))),
     bold: styles.contains("bold"),
     italic: styles.contains("italic"),
     underline: styles.contains("underline"),

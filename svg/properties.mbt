@@ -103,7 +103,7 @@ priv struct Properties {
 }
 
 ///|
-fn Properties::new() -> Properties {
+fn Properties::Properties() -> Properties {
   { map: Map([]), }
 }
 

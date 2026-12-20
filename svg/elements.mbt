@@ -75,7 +75,7 @@ priv struct TextState {
 }
 
 ///|
-fn TextState::new(parent : TextState?) -> TextState {
+fn TextState::TextState(parent : TextState?) -> TextState {
   {
     parent,
     x: [],
@@ -104,7 +104,7 @@ priv struct State {
 }
 
 ///|
-fn State::new(viewport : Sizing) -> State {
+fn State::State(viewport : Sizing) -> State {
   {
     text: None,
     preserve_space: false,
@@ -171,7 +171,7 @@ priv struct Node {
 }
 
 ///|
-fn Node::new(
+fn Node::Node(
   doc : SvgDocument,
   kind : Kind,
   source : Element?,
@@ -186,7 +186,7 @@ fn Node::new(
     name: source.map(s => s.name).unwrap_or("???"),
     state,
     attributes: {},
-    properties: Properties::new(),
+    properties: Properties(),
     parent_calls,
     base_calls: calls,
     calls,
@@ -472,7 +472,7 @@ fn Node::process_children(self : Node) -> Unit {
     match kind_of_tag(child.name) {
       Some(kind) => {
         self.add(Save)
-        let node = Node::new(
+        let node = Node(
           self.doc,
           kind,
           Some(child),
@@ -736,7 +736,7 @@ fn Node::parse(self : Node) -> Unit raise Skip {
     Ignored => raise SkipQuietly
     Viewport => {
       let parent = self.state.viewport
-      let sizing = Sizing::new(
+      let sizing = Sizing(
         (parent.viewport_width, parent.viewport_height),
         width?=self.attr("width"),
         height?=self.attr("height"),
