@@ -142,8 +142,8 @@ fn css_font_weight(weight : String?) -> String? {
 fn Node::process_text(self : Node) -> Unit {
   guard self.source is Some(source) else { return }
   let state = self.state
-  state.text = Some(TextState::new(None))
-  let root = Node::new(self.doc, TextComponent, Some(source), [], state.dup())
+  state.text = Some(TextState(None))
+  let root = Node(self.doc, TextComponent, Some(source), [], state.dup())
   try {
     root.parse_text_step()
     reintroduce_whitespace(root)
@@ -281,8 +281,8 @@ fn Node::parse_text_step(self : Node) -> Unit raise Skip {
           e.namespace_uri == "" {
           if e.name == "tspan" || e.name == "tref" {
             let state = self.state.dup()
-            state.text = Some(TextState::new(self.state.text))
-            let span = Node::new(self.doc, TextComponent, Some(e), [], state)
+            state.text = Some(TextState(self.state.text))
+            let span = Node(self.doc, TextComponent, Some(e), [], state)
             self.items.push(Span(span))
             span.parse_text_step()
           } else {

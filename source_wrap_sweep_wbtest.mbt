@@ -9,7 +9,7 @@ fn sweep_result(
   highlight : Int32,
 ) -> String raise {
   let courier = { ..mono_style(), family: "Courier", }
-  let builtin = { catalog: FontCatalog::load([]), hooks: Hooks::new(), }
+  let builtin = { catalog: FontCatalog::load([]), hooks: Hooks(), }
   let pad = (start + lines.length() - 1).to_string().length()
   let fragments : Array[Fragment] = []
   for i, text in lines {
@@ -101,7 +101,7 @@ fn highlight_spots(
     margin_left: 10.0,
   }
   let fills = (fragments : Array[Fragment]) => {
-    let flow = Flow::new(text.catalog, setup, hooks=text.hooks)
+    let flow = Flow(text.catalog, setup, hooks=text.hooks)
     flow.start_new_page()
     let face = flow.font(style)
     flow.typeset(fragments, line_metrics(1.0, face, style.size), style)

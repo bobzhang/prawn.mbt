@@ -103,13 +103,7 @@ fn SvgDocument::register_gradient(
     guard child.name == "stop" && child.attr("offset") is Some(offset) else {
       continue
     }
-    let stop = Node::new(
-      self,
-      Ignored,
-      Some(child),
-      [],
-      State::new(self.sizing),
-    )
+    let stop = Node(self, Ignored, Some(child), [], State(self.sizing))
     stop.extract_attributes_and_properties()
     let mut position = zero_to_one(Some(offset), 0)
     match stops.last() {
@@ -160,13 +154,7 @@ fn SvgDocument::gradient(self : SvgDocument, id : String) -> GradientElement? {
     (raw.name == "linearGradient" || raw.name == "radialGradient") else {
     return None
   }
-  let node = Node::new(
-    self,
-    GradientKind,
-    Some(raw),
-    [],
-    State::new(self.sizing),
-  )
+  let node = Node(self, GradientKind, Some(raw), [], State(self.sizing))
   node.process()
   self.gradients.get(id)
 }

@@ -35,7 +35,7 @@ pub struct AspectRatio {
   y : Double
   slice : Bool
 }
-pub fn AspectRatio::new(String?, (Double, Double), (Double, Double)) -> Self
+pub fn AspectRatio::AspectRatio(String?, (Double, Double), (Double, Double)) -> Self
 
 pub struct Element {
   name : String
@@ -76,8 +76,8 @@ pub struct Sizing {
   mut invalid : Bool
   // private fields
 }
+pub fn Sizing::Sizing((Double, Double), width? : String, height? : String, view_box? : String, preserve_aspect_ratio? : String) -> Self
 pub fn Sizing::calculate(Self) -> Unit
-pub fn Sizing::new((Double, Double), width? : String, height? : String, view_box? : String, preserve_aspect_ratio? : String) -> Self
 pub fn Sizing::resize(Self, width? : Double, height? : Double) -> Unit
 
 pub struct SvgDocument {
@@ -96,7 +96,7 @@ pub(all) struct SvgFont {
 }
 
 type TransformationStack
-pub fn TransformationStack::new() -> Self
+pub fn TransformationStack::TransformationStack() -> Self
 
 pub enum XmlNode {
   Elem(Element)

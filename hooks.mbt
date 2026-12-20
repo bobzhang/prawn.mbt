@@ -31,7 +31,7 @@ pub(all) struct Hooks {
 ///|
 /// Hooks for a document without inline images, whose unknown fonts go
 /// unreported.
-pub fn Hooks::new(base_family~ : String = "Helvetica") -> Hooks {
+pub fn Hooks::Hooks(base_family~ : String = "Helvetica") -> Hooks {
   {
     base_family,
     unknown_font: _ => (),

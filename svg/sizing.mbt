@@ -16,7 +16,7 @@ pub struct AspectRatio {
 
 ///|
 /// prawn-svg's `AspectRatio`.
-pub fn AspectRatio::new(
+pub fn AspectRatio::AspectRatio(
   value : String?,
   container : (Double, Double),
   object : (Double, Double),
@@ -118,7 +118,7 @@ pub struct Sizing {
 /// A sizing for a viewport element (`width`, `height`, `viewBox` and
 /// `preserveAspectRatio` attributes) inside `bounds`; `calculate` it
 /// before use.
-pub fn Sizing::new(
+pub fn Sizing::Sizing(
   bounds : (Double, Double),
   width? : String,
   height? : String,
@@ -214,7 +214,7 @@ pub fn Sizing::calculate(self : Sizing) -> Unit {
         }
         output_width = Some(ow)
         output_height = Some(oh)
-        let aspect = AspectRatio::new(
+        let aspect = AspectRatio(
           Some(self.preserve_aspect_ratio),
           (ow, oh),
           (vw, vh),

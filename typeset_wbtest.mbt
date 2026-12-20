@@ -1,7 +1,7 @@
 ///|
 /// The widths of the lines `text` sets 100 points wide in Helvetica 12.
 fn line_widths(text : String, paragraphs : Bool) -> Array[Double] raise {
-  let ctx = { catalog: FontCatalog::load([]), hooks: Hooks::new(), }
+  let ctx = { catalog: FontCatalog::load([]), hooks: Hooks(), }
   let style = { ..mono_style(), family: "Helvetica", size: 12.0, }
   typeset_lines([{ text, style, anchor: None, }], ctx, 100.0, Left, paragraphs~).map(line => {
       line.fit_width
@@ -22,7 +22,7 @@ test "spaces before a line break stay, unless it ends a paragraph" {
 /// What the last line of `texts` (fragments) draws, set 100 points wide in
 /// Helvetica 12.
 fn drawn_text(texts : Array[String]) -> String raise {
-  let ctx = { catalog: FontCatalog::load([]), hooks: Hooks::new(), }
+  let ctx = { catalog: FontCatalog::load([]), hooks: Hooks(), }
   let style = { ..mono_style(), family: "Helvetica", size: 12.0, }
   let lines = typeset_lines(
     texts.map(text => { text, style, anchor: None, }),

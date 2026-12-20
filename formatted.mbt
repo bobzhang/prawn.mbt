@@ -56,7 +56,7 @@ pub(all) struct FragmentCallback {
 
 ///|
 /// A plain fragment.
-pub fn TextFragment::new(text : String) -> TextFragment {
+pub fn TextFragment::TextFragment(text : String) -> TextFragment {
   {
     text,
     bold: false,

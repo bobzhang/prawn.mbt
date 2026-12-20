@@ -62,13 +62,7 @@ fn Node::process_use_child(self : Node) -> Unit {
     copy.set_attr("width", self.attr("width").unwrap_or("100%"))
     copy.set_attr("height", self.attr("height").unwrap_or("100%"))
   }
-  let child = Node::new(
-    self.doc,
-    kind,
-    Some(copy),
-    self.calls,
-    self.state.dup(),
-  )
+  let child = Node(self.doc, kind, Some(copy), self.calls, self.state.dup())
   child.process()
   self.add(Restore)
 }

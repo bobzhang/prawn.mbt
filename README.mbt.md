@@ -20,7 +20,7 @@ document:
 
 ```mbt nocheck
 let catalog = FontCatalog::load(files)
-let flow = Flow::new(catalog, setup, hooks={ ..Hooks::new(), base_family: "Noto Serif" })
+let flow = Flow(catalog, setup, hooks={ ..Hooks(), base_family: "Noto Serif" })
 flow.start_new_page()
 flow.typeset(fragments, line_metrics(1.15, flow.font(style), style.size), style)
 ```

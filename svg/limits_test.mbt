@@ -13,7 +13,7 @@ fn render_warnings(
     test_env(files~),
     origin=(0, 0),
     page_height=100,
-    stack=@svg.TransformationStack::new(),
+    stack=@svg.TransformationStack(),
   )
   (ops.length(), doc.warnings)
 }

@@ -132,7 +132,7 @@ pub fn SvgDocument::parse(
   let root = parse_xml(text) catch {
     XmlError(message) => raise SvgError(message)
   }
-  let sizing = Sizing::new(
+  let sizing = Sizing(
     bounds,
     width?=root.attr("width"),
     height?=root.attr("height"),
@@ -234,7 +234,7 @@ fn SvgDocument::calls(self : SvgDocument, env : Environment) -> Array[Call]? {
   self.active.clear()
   self.resolving.clear()
   let calls = []
-  let root = Node::new(self, Root, Some(self.root), calls, State::new(sizing))
+  let root = Node(self, Root, Some(self.root), calls, State(sizing))
   root.process()
   Some([
     SaveState(

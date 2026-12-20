@@ -104,10 +104,10 @@ pub(all) struct PageSetup {
 ///|
 /// A flow over pages set up as `setup`, its text set from `catalog`, the
 /// document answering `hooks`; `scratch` for a dry run.
-pub fn Flow::new(
+pub fn Flow::Flow(
   catalog : FontCatalog,
   setup : PageSetup,
-  hooks~ : Hooks = Hooks::new(),
+  hooks~ : Hooks = Hooks(),
   scratch~ : Bool = false,
 ) -> Flow {
   {

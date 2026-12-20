@@ -18,7 +18,7 @@ priv struct GraphicState {
 }
 
 ///|
-fn GraphicState::new() -> GraphicState {
+fn GraphicState::GraphicState() -> GraphicState {
   {
     fill: Color::rgb(0, 0, 0),
     stroke: Color::rgb(0, 0, 0),
@@ -43,7 +43,7 @@ fn Document::gs(self : Document) -> GraphicState {
   // a stack restored past its bottom (a block that started on another
   // page) starts again from the defaults
   if stack.is_empty() {
-    stack.push(GraphicState::new())
+    stack.push(GraphicState())
   }
   stack[stack.length() - 1]
 }

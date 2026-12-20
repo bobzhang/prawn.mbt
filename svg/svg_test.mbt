@@ -32,7 +32,7 @@ fn render(
     test_env(),
     origin=(0, 0),
     page_height=800,
-    stack=@svg.TransformationStack::new(),
+    stack=@svg.TransformationStack(),
   )
 }
 
@@ -61,7 +61,7 @@ test "sizing: width, height and viewBox, with px at 0.75pt" {
     content="200 100",
   )
   // preserveAspectRatio: slice, aligned to the right
-  let a = @svg.AspectRatio::new(Some("xMaxYMid slice"), (100, 50), (10, 10))
+  let a = @svg.AspectRatio(Some("xMaxYMid slice"), (100, 50), (10, 10))
   inspect(
     "\{a.width} \{a.height} \{a.x} \{a.y} \{a.slice}",
     content="100 100 0 -25 true",
@@ -221,7 +221,7 @@ test "warnings: unknown elements and unsupported values" {
       test_env(),
       origin=(0, 0),
       page_height=100,
-      stack=@svg.TransformationStack::new(),
+      stack=@svg.TransformationStack(),
     ),
   )
   debug_inspect(
@@ -250,7 +250,7 @@ test "invalid XML and invalid sizing" {
     test_env(),
     origin=(0, 0),
     page_height=10,
-    stack=@svg.TransformationStack::new(),
+    stack=@svg.TransformationStack(),
   )
   inspect(ops.length(), content="0")
   debug_inspect(

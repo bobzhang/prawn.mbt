@@ -13,7 +13,7 @@ fn mono_text() -> TextContext raise {
       ),
     )
   }
-  { catalog: FontCatalog::load(files), hooks: Hooks::new(base_family="mono"), }
+  { catalog: FontCatalog::load(files), hooks: Hooks(base_family="mono"), }
 }
 
 ///|
@@ -286,7 +286,7 @@ fn rectangles(text : TextContext, fragments : Array[Fragment]) -> String {
     margin_bottom: 10.0,
     margin_left: 10.0,
   }
-  let flow = Flow::new(text.catalog, setup, hooks=text.hooks)
+  let flow = Flow(text.catalog, setup, hooks=text.hooks)
   flow.start_new_page()
   let style = fragments[0].style
   flow.typeset(fragments, line_metrics(1.2, flow.font(style), 10.0), style)
@@ -330,7 +330,7 @@ test "a highlighted line paints its background from its mark to the edge" {
   )
   // in a built-in font too, where the text is WinAnsi: the mark is no text
   let courier = { ..mono_style(), family: "Courier", }
-  let builtin = { catalog: FontCatalog::load([]), hooks: Hooks::new(), }
+  let builtin = { catalog: FontCatalog::load([]), hooks: Hooks(), }
   inspect(
     rectangles(builtin, highlighted_line(courier)),
     content="22+138 255,255,204",
@@ -342,7 +342,7 @@ test "a wrapped highlighted line paints both its lines, in Courier too" {
   // 40 x in 150pt: the line wraps once, its mark goes with it, so each
   // line is painted from the number's end to the edge
   let courier = { ..mono_style(), family: "Courier", }
-  let builtin = { catalog: FontCatalog::load([]), hooks: Hooks::new(), }
+  let builtin = { catalog: FontCatalog::load([]), hooks: Hooks(), }
   let line = highlighted_line(courier)
   line[2] = { ..line[2], text: "x".repeat(40), }
   let wrapped = source_wrap(line, builtin, 150.0).unwrap()
@@ -384,7 +384,7 @@ test "text wider than the line after a broken number cannot fit" {
   // Helvetica: 1 is 5.56pt, W 9.44pt, i 2.22pt; the number breaks before
   // its blank at 6pt, then W alone does not fit (Prawn's CannotFit)
   let helvetica = { ..mono_style(), family: "Helvetica", }
-  let builtin = { catalog: FontCatalog::load([]), hooks: Hooks::new(), }
+  let builtin = { catalog: FontCatalog::load([]), hooks: Hooks(), }
   let line = (text : String) => {
     [
       { text: "1 ", style: { ..helvetica, linenum: true, }, anchor: None, },
@@ -412,7 +412,7 @@ test "a number whose digits are wider than the line wraps by digit" {
   // 10pt Courier, 6pt a digit, at 8pt: Ruby's SourceWrap prints "1", "2",
   // "a", nothing left over
   let courier = { ..mono_style(), family: "Courier", }
-  let builtin = { catalog: FontCatalog::load([]), hooks: Hooks::new(), }
+  let builtin = { catalog: FontCatalog::load([]), hooks: Hooks(), }
   let fragments : Array[Fragment] = [
     { text: "12 ", style: { ..courier, linenum: true, }, anchor: None, },
     { text: "a", style: courier, anchor: None, },
