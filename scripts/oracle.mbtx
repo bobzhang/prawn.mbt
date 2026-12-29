@@ -122,7 +122,7 @@ async fn read_bytes(path : String) -> Bytes {
 }
 
 ///|
-async fn main {
+fn main {
   let opts = parse_args(@env.args()[1:].to_owned())
   let ruby = find_ruby(opts.ruby)
   if !exists("\{@fs.realpath(".")}/.repos/prawn/lib/prawn.rb") {

@@ -1087,7 +1087,7 @@ fn describe(outcome : Outcome) -> Array[String] {
 }
 
 ///|
-async fn main {
+fn main {
   let args = @env.args()[1:].to_owned().filter(a => a != "--")
   let mut count = 100
   let mut seed = @env.now()

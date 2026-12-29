@@ -25,7 +25,7 @@ async fn step(name : String, cmd : String, args : Array[String]) -> Unit {
 }
 
 ///|
-async fn main {
+fn main {
   let oracle = @env.args().contains("--oracle")
   // formatted, and the package interfaces up to date (CI fails otherwise)
   step("format", "moon", ["fmt"])
