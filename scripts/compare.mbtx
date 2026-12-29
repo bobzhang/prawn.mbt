@@ -59,7 +59,7 @@ async fn differences(mode : String, a : String, b : String) -> Array[String] {
 }
 
 ///|
-async fn main {
+fn main {
   let args = @env.args()[1:].to_owned().filter(a => a != "--")
   let mut ops = "tests/ops"
   let mut out = "_build/compare"
