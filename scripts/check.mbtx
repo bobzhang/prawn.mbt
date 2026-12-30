@@ -1,7 +1,7 @@
 ----
 import {
-  "moonbitlang/async@0.22.4",
-  "moonbitlang/async@0.22.4/process",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/process",
   "moonbitlang/core/env",
 }
 ----
@@ -18,7 +18,7 @@ import {
 ///|
 async fn step(name : String, cmd : String, args : Array[String]) -> Unit {
   println("== \{name}")
-  let code = @process.run(cmd, args)
+  let code = @process.run(cmd, args).exit_code
   if code != 0 {
     fail("\{name} failed (exit \{code})")
   }

@@ -1,8 +1,8 @@
 ----
 import {
-  "moonbitlang/async@0.22.4",
-  "moonbitlang/async@0.22.4/fs",
-  "moonbitlang/async@0.22.4/process",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
   "moonbitlang/core/env",
 }
 ----
@@ -106,19 +106,22 @@ async fn run_one(
   pdf : String,
   log : String,
 ) -> String? {
-  let (code, out) = @process.collect_output_merged(ruby, [
-    driver, script, pdf, log,
-  ])
-  if code == 0 {
+  let res = @process.run(
+    ruby,
+    [driver, script, pdf, log],
+    stdout=Collect,
+    stderr=DuplicateStdout,
+  )
+  if res.exit_code == 0 {
     None
   } else {
-    Some(out.text())
+    Some(res.stdout_text())
   }
 }
 
 ///|
 async fn read_bytes(path : String) -> Bytes {
-  @fs.read_file(path).binary()
+  @fs.read_binary(path)
 }
 
 ///|
@@ -137,7 +140,9 @@ fn main {
   if selected.is_empty() {
     fail("no scripts selected in \{opts.ops}")
   }
-  ignore(@process.run("mkdir", ["-p", opts.out]))
+  ignore(
+    @process.run("mkdir", ["-p", opts.out], accepted_exit_code=code => code == 0),
+  )
   let mut failures = 0
   for file in selected {
     let name = file[:file.length() - 5].to_owned()
@@ -165,7 +170,11 @@ fn main {
       }
       let same = read_bytes(pdf) == read_bytes(pdf2) &&
         read_bytes(log) == read_bytes(log2)
-      ignore(@process.run("rm", ["-f", pdf2, log2]))
+      ignore(
+        @process.run("rm", ["-f", pdf2, log2], accepted_exit_code=code => {
+          code == 0
+        }),
+      )
       if !same {
         failures = failures + 1
         println("FAIL \{name}: two runs differ")

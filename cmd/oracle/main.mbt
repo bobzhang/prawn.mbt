@@ -661,10 +661,10 @@ fn margin(j : Json?) -> Array[Double] raise ScriptError {
 async fn main_async() -> Unit {
   let args = @env.args()
   guard args.length() == 4 else {
-    @stdio.stderr.write("usage: oracle SCRIPT.json OUT.pdf OUT.jsonl\n")
+    @stdio.stderr.text.write("usage: oracle SCRIPT.json OUT.pdf OUT.jsonl\n")
     fail("bad arguments")
   }
-  let script = @json.parse(@fs.read_file(args[1]).text())
+  let script = @json.parse(@fs.read_text(args[1]))
   let setup = match script {
     Object(map) =>
       match map.get("document") {
@@ -678,7 +678,7 @@ async fn main_async() -> Unit {
   let files : Map[String, Bytes] = Map([])
   for path in prawn_paths(script) {
     let file = ".repos/prawn/" + path["$PRAWN/".length():].to_owned()
-    let bytes = @fs.read_file(file).binary() catch { _ => continue }
+    let bytes = @fs.read_binary(file) catch { _ => continue }
     files[path] = bytes
   }
   let doc = @prawn.Document(
@@ -708,13 +708,13 @@ async fn main_async() -> Unit {
       e => raise e
     }
   }
-  @fs.write_file(args[2], doc.render(), create_mode=CreateOrTruncate)
+  @fs.write_binary(args[2], doc.render())
   let log = StringBuilder()
   for entry in run.log {
     log.write_string(entry.stringify())
     log.write_char('\n')
   }
-  @fs.write_file(args[3], log.to_string(), create_mode=CreateOrTruncate)
+  @fs.write_text(args[3], log.to_string())
 }
 
 ///|
