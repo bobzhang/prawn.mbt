@@ -1,8 +1,8 @@
 ----
 import {
-  "moonbitlang/async@0.22.4",
-  "moonbitlang/async@0.22.4/fs",
-  "moonbitlang/async@0.22.4/process",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
   "moonbitlang/core/cmp",
   "moonbitlang/core/env",
   "moonbitlang/core/quickcheck",
@@ -719,14 +719,19 @@ async fn find_ruby(flag : String?) -> String {
 
 ///|
 async fn differences(mode : String, a : String, b : String) -> Array[String] {
-  let (code, out) = @process.collect_output_merged(compare, [mode, a, b])
-  let lines = out
-    .text()
+  let res = @process.run(
+    compare,
+    [mode, a, b],
+    stdout=Collect,
+    stderr=DuplicateStdout,
+  )
+  let lines = res
+    .stdout_text()
     .split("\n")
     .filter(l => !l.is_empty() && !l.has_prefix("Failure("))
     .map(l => l.to_owned())
     .to_array()
-  if code == 0 {
+  if res.exit_code == 0 {
     []
   } else if lines.is_empty() {
     ["compare \{mode} failed"]
@@ -744,31 +749,34 @@ async fn run_all(
   scripts : Array[(String, Json)],
 ) -> Array[Outcome] {
   // nothing left from an earlier batch (shrinking reuses names)
-  ignore(@process.run("rm", ["-rf", dir]))
+  ignore(@process.run("rm", ["-rf", dir], accepted_exit_code=code => code == 0))
   for sub in ["ops", "ruby", "mbt"] {
-    ignore(@process.run("mkdir", ["-p", "\{dir}/\{sub}"]))
+    ignore(
+      @process.run("mkdir", ["-p", "\{dir}/\{sub}"], accepted_exit_code=code => {
+        code == 0
+      }),
+    )
   }
   let list = StringBuilder()
   for entry in scripts {
     let (name, script) = entry
-    @fs.write_file(
-      "\{dir}/ops/\{name}.json",
-      script.stringify(indent=2),
-      create_mode=CreateOrTruncate,
-    )
+    @fs.write_text("\{dir}/ops/\{name}.json", script.stringify(indent=2))
     list.write_string(
       "\{dir}/ops/\{name}.json\t\{dir}/ruby/\{name}.pdf\t\{dir}/ruby/\{name}.jsonl\n",
     )
   }
-  @fs.write_file("\{dir}/list", list.to_string(), create_mode=CreateOrTruncate)
-  let (ruby_code, out) = @process.collect_output_merged(ruby, [
-    driver,
-    "--batch",
-    "\{dir}/list",
-  ])
+  @fs.write_text("\{dir}/list", list.to_string())
+  let ruby_res = @process.run(
+    ruby,
+    [driver, "--batch", "\{dir}/list"],
+    stdout=Collect,
+    stderr=DuplicateStdout,
+  )
+  let ruby_code = ruby_res.exit_code
+  let out = ruby_res.stdout_text()
   // Ruby's verdict on each script, by its path: Ok, or what it raised
   let verdicts : Map[String, Result[Unit, String]] = Map([])
-  for line in out.text().split("\n") {
+  for line in out.split("\n") {
     let parts = line.split("\t").map(p => p.to_owned()).to_array()
     match parts {
       ["ok", path, ..] => verdicts[path] = Ok(())
@@ -781,21 +789,22 @@ async fn run_all(
   let missing = scripts.filter(s => !verdicts.contains("\{dir}/ops/\{s.0}.json"))
   if ruby_code != 0 || !missing.is_empty() {
     fail(
-      "the Ruby driver (exit \{ruby_code}) gave no verdict on \{missing.length()} script(s):\n\{out.text()}",
+      "the Ruby driver (exit \{ruby_code}) gave no verdict on \{missing.length()} script(s):\n\{out}",
     )
   }
   let outcomes = []
   for entry in scripts {
     let name = entry.0
     let path = "\{dir}/ops/\{name}.json"
-    let (code, run) = @process.collect_output_merged(oracle, [
-      path,
-      "\{dir}/mbt/\{name}.pdf",
-      "\{dir}/mbt/\{name}.jsonl",
-    ])
-    let mbt_log = @fs.read_file("\{dir}/mbt/\{name}.jsonl").text() catch {
-      _ => ""
-    }
+    let run_res = @process.run(
+      oracle,
+      [path, "\{dir}/mbt/\{name}.pdf", "\{dir}/mbt/\{name}.jsonl"],
+      stdout=Collect,
+      stderr=DuplicateStdout,
+    )
+    let code = run_res.exit_code
+    let run = run_res.stdout_text()
+    let mbt_log = @fs.read_text("\{dir}/mbt/\{name}.jsonl") catch { _ => "" }
     // Prawn's errors by name (Ruby's `Prawn::Errors::CannotFit: …` or an
     // ArgumentError, this module's `PrawnError.CannotFit`); anything else
     // Ruby raises means the driver refused the script
@@ -813,7 +822,7 @@ async fn run_all(
           Some(Err(e))
         }
     }
-    let text = run.text()
+    let text = run
     let last_line = text
       .split("\n")
       .filter(l => !l.trim().is_empty())
@@ -1067,8 +1076,8 @@ async fn shrink(
 async fn build() -> Unit {
   for pkg in ["cmd/oracle", "cmd/compare"] {
     let code = @process.run("moon", [
-      "build", "--target", "native", "--release", pkg,
-    ])
+        "build", "--target", "native", "--release", pkg,
+      ]).exit_code
     if code != 0 {
       fail("building \{pkg} failed")
     }
@@ -1143,7 +1152,11 @@ fn main {
   for why in invalid.iter().take(5) {
     println("  invalid \{why}")
   }
-  ignore(@process.run("mkdir", ["-p", "\{out}/failures"]))
+  ignore(
+    @process.run("mkdir", ["-p", "\{out}/failures"], accepted_exit_code=code => {
+      code == 0
+    }),
+  )
   for failure in failures {
     let ((name, script), outcome) = failure
     let (small, small_outcome) = if shrinking {
@@ -1152,11 +1165,7 @@ fn main {
       (script, outcome)
     }
     let path = "\{out}/failures/\{seed}-\{name}.json"
-    @fs.write_file(
-      path,
-      small.stringify(indent=2),
-      create_mode=CreateOrTruncate,
-    )
+    @fs.write_text(path, small.stringify(indent=2))
     println("\nFAIL \{path}")
     println(small.stringify())
     for d in describe(small_outcome).iter().take(4) {

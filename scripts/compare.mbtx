@@ -1,8 +1,8 @@
 ----
 import {
-  "moonbitlang/async@0.22.4",
-  "moonbitlang/async@0.22.4/fs",
-  "moonbitlang/async@0.22.4/process",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
   "moonbitlang/core/env",
 }
 ----
@@ -30,8 +30,8 @@ let compare : String = "_build/native/release/build/cmd/compare/compare.exe"
 async fn build() -> Unit {
   for pkg in ["cmd/oracle", "cmd/compare"] {
     let code = @process.run("moon", [
-      "build", "--target", "native", "--release", pkg,
-    ])
+        "build", "--target", "native", "--release", pkg,
+      ]).exit_code
     if code != 0 {
       fail("building \{pkg} failed")
     }
@@ -42,14 +42,19 @@ async fn build() -> Unit {
 /// The differences `compare MODE A B` reports (empty when they agree), or
 /// its failure.
 async fn differences(mode : String, a : String, b : String) -> Array[String] {
-  let (code, out) = @process.collect_output_merged(compare, [mode, a, b])
-  let lines = out
-    .text()
+  let res = @process.run(
+    compare,
+    [mode, a, b],
+    stdout=Collect,
+    stderr=DuplicateStdout,
+  )
+  let lines = res
+    .stdout_text()
     .split("\n")
     .filter(l => !l.is_empty() && !l.has_prefix("Failure("))
     .map(l => l.to_owned())
     .to_array()
-  if code == 0 {
+  if res.exit_code == 0 {
     []
   } else if lines.is_empty() {
     ["compare \{mode} failed"]
@@ -87,7 +92,9 @@ fn main {
     i = i + 1
   }
   build()
-  ignore(@process.run("mkdir", ["-p", out]))
+  ignore(
+    @process.run("mkdir", ["-p", out], accepted_exit_code=code => code == 0),
+  )
   let scripts = @fs.readdir(ops, sort=true)
     .filter(f => f.has_suffix(".json"))
     .map(f => f[:f.length() - 5].to_owned())
@@ -96,13 +103,16 @@ fn main {
   for name in scripts {
     let pdf = "\{out}/\{name}.pdf"
     let log = "\{out}/\{name}.jsonl"
-    let (code, run) = @process.collect_output_merged(oracle, [
-      "\{ops}/\{name}.json",
-      pdf,
-      log,
-    ])
-    if code != 0 {
-      println("FAIL \{name}: the script did not run\n  \{run.text().trim()}")
+    let res = @process.run(
+      oracle,
+      ["\{ops}/\{name}.json", pdf, log],
+      stdout=Collect,
+      stderr=DuplicateStdout,
+    )
+    if res.exit_code != 0 {
+      println(
+        "FAIL \{name}: the script did not run\n  \{res.stdout_text().trim()}",
+      )
       continue
     }
     let found = [

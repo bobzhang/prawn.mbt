@@ -20,7 +20,7 @@ fn usage() -> String {
 
 ///|
 async fn read(path : String) -> Bytes {
-  @fs.read_file(path).binary()
+  @fs.read_binary(path)
 }
 
 ///|
@@ -57,7 +57,7 @@ async fn main_async() -> Unit {
         @inspect.inspect(read(args[3])),
       )
       for d in differences {
-        @stdio.stdout.write(d + "\n")
+        @stdio.stdout.text.write(d + "\n")
       }
       if !differences.is_empty() {
         fail("\{differences.length()} difference(s)")
@@ -65,11 +65,11 @@ async fn main_async() -> Unit {
     }
     "log" if args.length() == 4 => {
       let differences = @inspect.compare_logs(
-        @fs.read_file(args[2]).text(),
-        @fs.read_file(args[3]).text(),
+        @fs.read_text(args[2]),
+        @fs.read_text(args[3]),
       )
       for d in differences {
-        @stdio.stdout.write(d + "\n")
+        @stdio.stdout.text.write(d + "\n")
       }
       if !differences.is_empty() {
         fail("\{differences.length()} difference(s)")
@@ -77,14 +77,13 @@ async fn main_async() -> Unit {
     }
     "inspect" if args.length() == 3 => {
       let pages = @inspect.inspect(read(args[2]))
-      @stdio.stdout.write(
+      @stdio.stdout.text.write(
         Json::array(pages.map(p => p.to_json())).stringify() + "\n",
       )
     }
     "mutate" if args.length() == 5 =>
       match @inspect.mutate(read(args[3]), args[2]) {
-        Some(bytes) =>
-          @fs.write_file(args[4], bytes, create_mode=CreateOrTruncate)
+        Some(bytes) => @fs.write_binary(args[4], bytes)
         None => fail("\{args[2]} does not apply to \{args[3]}")
       }
     "self-test" if args.length() == 3 => {
@@ -99,16 +98,16 @@ async fn main_async() -> Unit {
         violations.append(self_test_one(file, read("\{dir}/\{file}"), applied))
       }
       for v in violations {
-        @stdio.stdout.write(v + "\n")
+        @stdio.stdout.text.write(v + "\n")
       }
       for entry in @inspect.mutations {
         let n = applied.get(entry.0).unwrap_or(0)
-        @stdio.stdout.write("  \{entry.0}: applied to \{n} PDF(s)\n")
+        @stdio.stdout.text.write("  \{entry.0}: applied to \{n} PDF(s)\n")
         if n == 0 {
           violations.push("\{entry.0}: applied to no PDF")
         }
       }
-      @stdio.stdout.write(
+      @stdio.stdout.text.write(
         "self-test: \{files.length()} PDFs × \{@inspect.mutations.length()} mutations, \{violations.length()} violation(s)\n",
       )
       if !violations.is_empty() {
@@ -116,7 +115,7 @@ async fn main_async() -> Unit {
       }
     }
     _ => {
-      @stdio.stderr.write(usage() + "\n")
+      @stdio.stderr.text.write(usage() + "\n")
       fail("bad arguments")
     }
   }
